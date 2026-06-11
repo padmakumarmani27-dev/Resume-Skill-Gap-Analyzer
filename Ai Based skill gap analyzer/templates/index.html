@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>AI Resume Analyzer</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    background:linear-gradient(135deg,#0f172a,#1e293b);
+    color:white;
+    min-height:100vh;
+}
+
+header{
+    text-align:center;
+    padding:25px;
+    font-size:32px;
+    font-weight:700;
+    background:rgba(255,255,255,0.05);
+    backdrop-filter:blur(20px);
+    border-bottom:1px solid rgba(255,255,255,0.1);
+}
+
+.container{
+    width:95%;
+    max-width:1400px;
+    margin:auto;
+    padding:30px;
+}
+
+.upload-box{
+    background:rgba(255,255,255,0.08);
+    backdrop-filter:blur(20px);
+    border:1px solid rgba(255,255,255,0.1);
+    border-radius:20px;
+    padding:30px;
+    text-align:center;
+    margin-bottom:25px;
+}
+
+input[type=file]{
+    color:white;
+    margin-top:10px;
+}
+
+button{
+    background:linear-gradient(135deg,#6366f1,#8b5cf6);
+    color:white;
+    border:none;
+    padding:12px 25px;
+    border-radius:12px;
+    cursor:pointer;
+    font-size:15px;
+    font-weight:500;
+    transition:.3s;
+}
+
+button:hover{
+    transform:translateY(-3px);
+    box-shadow:0 10px 20px rgba(99,102,241,.4);
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(350px,1fr));
+    gap:20px;
+    margin-top:20px;
+}
+
+.card{
+    background:rgba(255,255,255,0.08);
+    backdrop-filter:blur(20px);
+    border:1px solid rgba(255,255,255,0.1);
+    border-radius:20px;
+    padding:20px;
+    transition:.3s;
+}
+
+.card:hover{
+    transform:translateY(-5px);
+}
+
+.card h3{
+    margin-bottom:15px;
+    color:#e2e8f0;
+}
+
+.skills span{
+    display:inline-block;
+    margin:6px;
+    padding:8px 14px;
+    border-radius:30px;
+    font-size:13px;
+    font-weight:500;
+}
+
+.skills{
+    line-height:2.5;
+}
+
+.skills span{
+    background:#3b82f6;
+}
+
+.matched span{
+    background:#22c55e;
+}
+
+.missing span{
+    background:#ef4444;
+}
+
+.progress{
+    width:100%;
+    height:12px;
+    background:#334155;
+    border-radius:20px;
+    overflow:hidden;
+    margin-top:8px;
+}
+
+.progress-bar{
+    height:100%;
+    background:linear-gradient(90deg,#6366f1,#8b5cf6);
+}
+
+.score-card{
+    text-align:center;
+}
+
+.circle{
+    width:180px;
+    height:180px;
+    border-radius:50%;
+    margin:auto;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:conic-gradient(
+        #22c55e calc(var(--score)*1%),
+        #334155 0
+    );
+    position:relative;
+}
+
+.circle::before{
+    content:'';
+    position:absolute;
+    width:140px;
+    height:140px;
+    background:#0f172a;
+    border-radius:50%;
+}
+
+.circle span{
+    position:relative;
+    z-index:1;
+    font-size:40px;
+    font-weight:bold;
+}
+
+.graph{
+    text-align:center;
+    margin-top:30px;
+}
+
+.graph img{
+    max-width:700px;
+    width:100%;
+    border-radius:20px;
+}
+
+.download{
+    text-align:center;
+    margin-top:25px;
+}
+
+.error{
+    color:#ef4444;
+    text-align:center;
+    margin-top:15px;
+    font-weight:bold;
+}
+
+.instructions ul{
+    padding-left:20px;
+}
+
+.instructions li{
+    margin-bottom:10px;
+}
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:15px;
+    margin-bottom:20px;
+}
+
+.stat-box{
+    background:rgba(255,255,255,0.08);
+    padding:20px;
+    border-radius:15px;
+    text-align:center;
+}
+
+.stat-box h2{
+    margin-bottom:5px;
+}
+
+@media(max-width:768px){
+
+.stats{
+grid-template-columns:1fr;
+}
+
+header{
+font-size:24px;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+🤖 AI Resume Skill Gap Analyzer
+</header>
+
+<div class="container">
+
+<div class="upload-box">
+<h2>Upload Your Resume</h2>
+<br>
+
+<form method="POST" enctype="multipart/form-data">
+<input type="file" name="resume" required>
+<br><br>
+<button type="submit">Analyze Resume</button>
+</form>
+</div>
+
+{% if error %}
+<p class="error">{{ error }}</p>
+{% endif %}
+
+{% if skills %}
+
+<div class="stats">
+
+<div class="stat-box">
+<h2>{{ skills|length }}</h2>
+<p>Total Skills</p>
+</div>
+
+<div class="stat-box">
+<h2>{{ matched|length }}</h2>
+<p>Matched Skills</p>
+</div>
+
+<div class="stat-box">
+<h2>{{ missing|length }}</h2>
+<p>Missing Skills</p>
+</div>
+
+</div>
+
+<div class="grid">
+
+<div class="card">
+<h3>💡 Extracted Skills</h3>
+
+<div class="skills">
+{% for skill in skills %}
+<span>{{ skill }}</span>
+{% endfor %}
+</div>
+
+</div>
+
+<div class="card">
+<h3>✅ Matched Skills</h3>
+
+<div class="skills matched">
+{% for skill in matched %}
+<span>{{ skill }}</span>
+{% endfor %}
+</div>
+
+</div>
+
+<div class="card">
+<h3>❌ Missing Skills</h3>
+
+<div class="skills missing">
+{% for skill in missing %}
+<span>{{ skill }}</span>
+{% endfor %}
+</div>
+
+</div>
+
+<div class="card">
+
+<h3>🚀 Top Job Recommendations</h3>
+
+{% for job, score in top_jobs %}
+
+<div style="margin-bottom:20px;">
+
+<div style="display:flex;justify-content:space-between;">
+<b>{{ job }}</b>
+<span>{{ score|round(0) }}%</span>
+</div>
+
+<div class="progress">
+<div class="progress-bar"
+style="width:{{ score|round(0) }}%;">
+</div>
+</div>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+<div class="card score-card">
+
+<h3>🎯 ATS Resume Score</h3>
+
+<div class="circle" style="--score:{{ score }}">
+<span>{{ score }}%</span>
+</div>
+
+</div>
+
+</div>
+
+<div class="graph">
+
+<h3>📊 Resume Analysis Graph</h3>
+<br>
+
+<img src="{{ graph }}">
+
+</div>
+
+<div class="download">
+
+<a href="/download">
+<button>📄 Download Report</button>
+</a>
+
+</div>
+
+<div class="card instructions" style="margin-top:25px;">
+
+<h3>📌 Instructions</h3>
+
+<ul>
+<li>Upload PDF, DOCX or Image resumes.</li>
+<li>Use text-based resumes for better accuracy.</li>
+<li>AI uses TF-IDF based skill matching.</li>
+<li>Top 3 jobs are recommended automatically.</li>
+<li>Missing skills indicate improvement areas.</li>
+
+</ul>
+
+</div>
+
+{% endif %}
+
+</div>
+
+</body>
+</html>
